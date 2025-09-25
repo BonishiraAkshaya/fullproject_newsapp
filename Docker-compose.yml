@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8
+    container_name: newsapp-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: Boni@130171
+      MYSQL_DATABASE: newsapp
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - newsapp-network
+
+  backend:
+    image: ak130171/news-backend:latest
+    container_name: backend-app
+    restart: always
+    ports:
+      - "8090:8090"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/newsapp?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: Boni@130171
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    depends_on:
+      - mysql
+    networks:
+      - newsapp-network
+
+  frontend:
+    image: ak130171/news-frontend:latest
+    container_name: frontend-app
+    restart: always
+    ports:
+      - "5173:80"
+    networks:
+      - newsapp-network
+
+volumes:
+  mysql_data:
+
+networks:
+  newsapp-network:
+    driver: bridge
